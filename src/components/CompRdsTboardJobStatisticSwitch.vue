@@ -1,0 +1,89 @@
+<template>
+    <div>
+        <comp-filter-switch @on-change="onJobFilterParams" :prop-tboard="tboard"></comp-filter-switch>
+        <comp-rds-tboard-statistic-table ref="statisticTable" :prop-tboard="tboard" @on-row-click="onRowClick"></comp-rds-tboard-statistic-table>
+        <!-- RDS  数据 部分 -->
+        <Divider orientation="left" style="margin-bottom: 16px" v-show="showRdsCard">{{$t('rdsDetail.result')}}</Divider>
+        <Card :bordered="false" :dis-hover="true" style="overflow:hidden;" v-if="showRdsCard">
+            <p style="font-size: 12px"><span>{{$t('rdsDeviceStatistic.job')}}：【{{ job.name }}】</span><span v-show="device.name" style="margin-left: 20px;">{{$t('rdsDeviceStatistic.dev')}}：【{{ device.name }}】</span></p>
+            <comp-rds-card-group-list :prop-device-id="device.id"
+                                      :prop-job-id="job.id"
+                                      :update-rds="updateRds"
+                                      :prop-tboard-id="tboard"
+                                      :invalid-list="invalidList"
+                                      @rds-mouse-enter="onRdsMouseEnter"
+                                      @rds-mouse-leave="onRdsMouseLeave">
+            </comp-rds-card-group-list>
+        </Card>
+    </div>
+
+</template>
+
+<script>
+    import CompFilterSwitch from "./CompFilterSwitch"
+    import CompRdsTboardStatisticTable from "./CompRdsTboardStatisticTable"
+    import CompRdsCard from "./CompRdsCard";
+    import CompRdsCardGroupList from "./CompRdsCardGroupList";
+
+    export default {
+        components:{ CompFilterSwitch, CompRdsTboardStatisticTable, CompRdsCard, CompRdsCardGroupList },
+        props:{
+            tboard:{
+                type:Number,
+                default:null
+            },
+        },
+        data(){
+            return{
+                showRdsCard:false,
+                device:{},
+                job:{},
+                invalidList:[],
+                updateRds:"",
+            }
+        },
+        methods:{
+            onJobFilterParams(params){
+                this.$refs.statisticTable._setUrlParam(params)
+                this.$refs.statisticTable.onPageChange(1)
+            },
+            onRowClick(row1,row2){
+                //row1,row2代表一、二级表格数据，若row2===undefine，说明点击的是一级表格数据
+                this.showRdsCard = true
+                if(row2===undefined){
+                    this.job = row1
+                    this.device = {}
+                }
+                else{
+                    this.device = row2
+                    this.job = row1
+                }
+                this.getInvalidList()
+                this.updateRds =this.job.id + " "+ this.device.id
+            },
+            // 无 效 类 型
+            getInvalidList(){
+                let obj = { tboard_id: this.tboard,job_id: this.job.id}
+                if(this.device.id)
+                    obj.device_id = this.device.id
+                this.$ajax.post("api/v1/cedar/filter_invalid_rds/",obj)
+                .then(response=>{
+                    this.invalidList = response.data
+                }).catch(error=>{
+                    this.$Message.error(this.$t('rdsTboardDeviceStatistic.error'))
+                })
+            },
+            // RDS 相 关
+            onRdsMouseEnter(rds) {
+                this.$emit("rds-mouse-enter",rds)
+            },
+            onRdsMouseLeave() {
+                this.$emit("rds-mouse-leave")
+            },
+        }
+    }
+</script>
+
+<style scoped>
+
+</style>
