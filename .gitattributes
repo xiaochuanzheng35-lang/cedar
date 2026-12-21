@@ -1,0 +1,12 @@
+* text=auto
+*.vue text
+*.js text
+*.json text
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.ttf binary
+*.woff binary
+*.woff2 binary
+package-lock.json linguist-generated=true

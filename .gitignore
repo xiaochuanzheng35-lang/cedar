@@ -21,3 +21,8 @@ yarn-error.log*
 *.njsproj
 *.sln
 *.sw*
+
+# ---- GitHub 迁移补充 ----
+*.log
+.eslintcache
+Thumbs.db
